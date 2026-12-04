@@ -65,6 +65,7 @@ interface StudioWorkspaceProps {
   onSavePalette: (pal: SavedPaletteRecord) => void;
   onExitStudio: (latestProject: TayfProject) => void;
   onRegisterBackExit?: (fn: (() => void) | null) => void;
+  onOpenFontsManager?: () => void;
 }
 
 export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
@@ -83,6 +84,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
   onSavePalette,
   onExitStudio,
   onRegisterBackExit,
+  onOpenFontsManager,
 }) => {
   const [project, setProject] = useState<TayfProject>(initialProject);
   const [history, setHistory] = useState<TayfProject[]>([initialProject]);
@@ -831,6 +833,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
           canUndo={historyIndex > 0}
           onUndo={handleUndo}
           customFonts={customFonts}
+          onOpenFontsManager={onOpenFontsManager}
           palettes={palettes}
           showGrid={showGrid}
           snapEnabled={snapEnabled}

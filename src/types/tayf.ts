@@ -208,6 +208,7 @@ export interface CustomFontRecord {
   format: string;
   dataUrl: string;
   createdAt: number;
+  lang?: 'ar' | 'en';
 }
 
 export interface SavedPaletteRecord {

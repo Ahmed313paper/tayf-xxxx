@@ -70,6 +70,7 @@ import {
   VectorShapeKind,
 } from '../../types/tayf';
 import { computeAspectCrop } from '../../utils/geometry';
+import { BUILTIN_FONT_FAMILIES } from '../../utils/fontStorage';
 import { t } from '../../utils/i18n';
 import { CANVAS_PRESETS, cmToPx, pxToCm } from '../../utils/platform';
 import {
@@ -78,17 +79,6 @@ import {
   StudioDockTab,
 } from '../../utils/studioDock';
 import { ColorSwatchButton } from './ColorPickerPopover';
-
-const BUILTIN_FONTS = [
-  'Cairo',
-  'Tajawal',
-  'IBM Plex Sans Arabic',
-  'Amiri',
-  'Reem Kufi',
-  'Aref Ruqaa',
-  'Plus Jakarta Sans',
-  'JetBrains Mono',
-];
 
 const DIACRITICS = ['َ', 'ُ', 'ِ', 'ْ', 'ّ', 'ً', 'ٌ', 'ٍ', 'ـ'];
 
@@ -311,6 +301,7 @@ interface StudioBottomDockProps {
   onUpdateBackground: (bg: ProjectBackground) => void;
   onUpdateCanvasSize: (w: number, h: number) => void;
   onUpdateGlobalAdjustments: (adj: GlobalAdjustments, commit?: boolean) => void;
+  onOpenFontsManager?: () => void;
 }
 
 export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
@@ -324,6 +315,7 @@ export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
   canUndo = false,
   onUndo,
   customFonts,
+  onOpenFontsManager,
   palettes,
   showGrid,
   snapEnabled,
@@ -453,7 +445,9 @@ export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
   };
 
   const isEmptyState = isEmptyAddStateForTab(activeTab, selectedLayer, toolMode);
-  const allFontFamilies = [...BUILTIN_FONTS, ...customFonts.map((f) => f.family)];
+  const allFontFamilies = Array.from(
+    new Set([...BUILTIN_FONT_FAMILIES, ...customFonts.map((f) => f.family)]),
+  );
   const globalAdj = project.globalAdjustments || DEFAULT_GLOBAL_ADJUSTMENTS;
 
   const chipBtnClass = (isActive: boolean) =>
@@ -924,13 +918,31 @@ export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
 
           {activeChip === 't-font' && st && (
             <div className="space-y-4">
+              {onOpenFontsManager && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
+                    {lang === 'ar'
+                      ? `${allFontFamilies.length} خط متاح`
+                      : `${allFontFamilies.length} fonts available`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onOpenFontsManager}
+                    data-testid="studio-open-fonts-manager"
+                    className="min-h-[36px] px-3 rounded-xl border border-[#FFB800]/50 text-[#C68600] dark:text-[#FFB800] hover:bg-[#FFB800]/10 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition active:scale-95"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{lang === 'ar' ? 'إدارة خطوط النصوص' : 'Manage Fonts'}</span>
+                  </button>
+                </div>
+              )}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {allFontFamilies.map((f) => (
                   <button
                     key={f}
                     type="button"
                     onClick={() => updateTextStyle({ fontFamily: f })}
-                    style={{ fontFamily: f }}
+                    style={{ fontFamily: `"${f}", sans-serif` }}
                     className={`min-h-[44px] px-3 rounded-xl text-sm font-bold truncate border transition active:scale-95 ${
                       st.fontFamily === f
                         ? 'bg-[#FFB800] border-[#FFB800] text-[#09090B] shadow-sm'

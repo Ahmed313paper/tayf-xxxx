@@ -47,8 +47,7 @@ interface HomeShellProps {
   onRenameProject: (projectId: string, newName: string) => void;
   onDeleteProjects: (ids: string[]) => void;
   onExportProjectFile: (project: TayfProject) => void;
-  onImportFont: (font: CustomFontRecord) => void;
-  onDeleteFont: (id: string) => void;
+  onOpenFontsManager: () => void;
   onAddPalette: (pal: SavedPaletteRecord) => void;
   onDeletePalette: (id: string) => void;
   onAddAsset: (ast: AssetItemRecord) => void;
@@ -257,8 +256,7 @@ export const HomeShell: React.FC<HomeShellProps> = (props) => {
               fonts={props.fonts}
               palettes={props.palettes}
               assets={props.assets}
-              onImportFont={props.onImportFont}
-              onDeleteFont={props.onDeleteFont}
+              onOpenFontsManager={props.onOpenFontsManager}
               onAddPalette={props.onAddPalette}
               onDeletePalette={props.onDeletePalette}
               onAddAsset={props.onAddAsset}

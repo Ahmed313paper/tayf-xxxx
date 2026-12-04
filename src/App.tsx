@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DownloadCenterModal, usePWAInstallPrompt } from './components/DownloadCenterModal';
+import { FontsManagerPage } from './components/FontsManagerPage';
 import { HomeShell } from './components/home/HomeShell';
 import { LaunchSplash } from './components/LaunchSplash';
 import { ExportModal } from './components/studio/ExportModal';
@@ -8,16 +9,13 @@ import { useAndroidBackGuard, useBackDismiss } from './hooks/useAndroidBackGuard
 import {
   DEFAULT_IMAGE_ADJUSTMENTS,
   deleteAsset,
-  deleteCustomFont,
   deletePalette,
   deleteProject,
   getSettings,
   listAssets,
-  listCustomFonts,
   listPalettes,
   listProjects,
   saveAsset,
-  saveCustomFont,
   savePalette,
   saveProject,
   saveSettings,
@@ -36,6 +34,11 @@ import {
   TayfProject,
   ThemeMode,
 } from './types/tayf';
+import {
+  deleteStoredCustomFont,
+  listStoredCustomFonts,
+  registerAllStoredFontFaces,
+} from './utils/fontStorage';
 import { t } from './utils/i18n';
 import { parseTayfProject, serializeTayfProject } from './utils/projectSerializer';
 
@@ -73,9 +76,11 @@ export default function App() {
   const [activeProject, setActiveProject] = useState<TayfProject | null>(null);
   const [exportModalProject, setExportModalProject] = useState<TayfProject | null>(null);
   const [downloadCenterOpen, setDownloadCenterOpen] = useState(false);
+  const [fontsManagerOpen, setFontsManagerOpen] = useState(false);
   const [deletedUndoStack, setDeletedUndoStack] = useState<TayfProject[] | null>(null);
   const studioExitRef = useRef<(() => void) | null>(null);
 
+  useBackDismiss(fontsManagerOpen, () => setFontsManagerOpen(false), 96, 'fonts-manager');
   useBackDismiss(downloadCenterOpen, () => setDownloadCenterOpen(false), 95, 'download-center');
   useBackDismiss(!!exportModalProject, () => setExportModalProject(null), 90, 'home-export');
 
@@ -142,7 +147,7 @@ export default function App() {
       await Promise.all([
         getSettings(),
         listProjects(),
-        listCustomFonts(),
+        listStoredCustomFonts(),
         listPalettes(),
         listAssets(),
       ]);
@@ -151,16 +156,7 @@ export default function App() {
     setPalettes(loadedPalettes);
     setAssets(loadedAssets);
 
-    // Register custom IndexedDB fonts via FontFace API
-    for (const f of loadedFonts) {
-      try {
-        const face = new FontFace(f.family, `url(${f.dataUrl})`);
-        await face.load();
-        document.fonts.add(face);
-      } catch {
-        // ignore invalid font
-      }
-    }
+    await registerAllStoredFontFaces(loadedFonts);
     setFonts(loadedFonts);
 
     // Ensure starter projects have live rendered thumbnails
@@ -393,6 +389,7 @@ export default function App() {
             await savePalette(pal);
             setPalettes((prev) => [pal, ...prev]);
           }}
+          onOpenFontsManager={() => setFontsManagerOpen(true)}
           onRegisterBackExit={(fn) => {
             studioExitRef.current = fn;
           }}
@@ -423,14 +420,7 @@ export default function App() {
           onRenameProject={handleRenameProject}
           onDeleteProjects={handleDeleteProjects}
           onExportProjectFile={(proj) => setExportModalProject(proj)}
-          onImportFont={async (font) => {
-            await saveCustomFont(font);
-            setFonts((prev) => [font, ...prev]);
-          }}
-          onDeleteFont={async (id) => {
-            await deleteCustomFont(id);
-            setFonts((prev) => prev.filter((f) => f.id !== id));
-          }}
+          onOpenFontsManager={() => setFontsManagerOpen(true)}
           onAddPalette={async (pal) => {
             await savePalette(pal);
             setPalettes((prev) => [pal, ...prev]);
@@ -499,6 +489,20 @@ export default function App() {
           project={exportModalProject}
         />
       )}
+
+      <FontsManagerPage
+        open={fontsManagerOpen}
+        onClose={() => setFontsManagerOpen(false)}
+        lang={settings.language}
+        customFonts={fonts}
+        onFontsAdded={(added) => {
+          setFonts((prev) => [...added, ...prev]);
+        }}
+        onDeleteFont={async (id) => {
+          await deleteStoredCustomFont(id);
+          setFonts((prev) => prev.filter((f) => f.id !== id));
+        }}
+      />
 
       {showExitToast && (
         <div

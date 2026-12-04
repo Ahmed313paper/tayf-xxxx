@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Palette, Plus, Shapes, Trash2, Type, Upload } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Palette, Plus, Shapes, Trash2, Upload } from 'lucide-react';
 import {
   AssetItemRecord,
   CustomFontRecord,
@@ -7,6 +7,7 @@ import {
   SavedPaletteRecord,
 } from '../../types/tayf';
 import { sanitizeAndParseSvg } from '../../engine/vector/shapes';
+import { BUILTIN_FONT_FAMILIES } from '../../utils/fontStorage';
 import { t } from '../../utils/i18n';
 import { ColorSwatchButton } from '../studio/ColorPickerPopover';
 
@@ -15,8 +16,7 @@ interface AssetsTabProps {
   fonts: CustomFontRecord[];
   palettes: SavedPaletteRecord[];
   assets: AssetItemRecord[];
-  onImportFont: (font: CustomFontRecord) => void;
-  onDeleteFont: (id: string) => void;
+  onOpenFontsManager: () => void;
   onAddPalette: (palette: SavedPaletteRecord) => void;
   onDeletePalette: (id: string) => void;
   onAddAsset: (asset: AssetItemRecord) => void;
@@ -29,47 +29,20 @@ export const AssetsTab: React.FC<AssetsTabProps> = ({
   fonts,
   palettes,
   assets,
-  onImportFont,
-  onDeleteFont,
+  onOpenFontsManager,
   onAddPalette,
   onDeletePalette,
   onAddAsset,
   onDeleteAsset,
   onStartProjectWithAsset,
 }) => {
-  const fontInputRef = useRef<HTMLInputElement>(null);
   const svgInputRef = useRef<HTMLInputElement>(null);
   const [newPaletteName, setNewPaletteName] = useState('');
   const [newColors, setNewColors] = useState(['#FFB800', '#09090B', '#FFFFFF', '#E59400', '#3F3F46']);
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
+  const totalInstalledFonts = BUILTIN_FONT_FAMILIES.length + fonts.length;
+  const EntryChevron = lang === 'ar' ? ChevronLeft : ChevronRight;
 
-  const handleFontUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = reader.result as string;
-      const cleanName = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[^\w\u0600-\u06FF\s-]/g, '');
-      const family = cleanName || `CustomFont_${Date.now()}`;
-      try {
-        const face = new FontFace(family, `url(${dataUrl})`);
-        await face.load();
-        document.fonts.add(face);
-      } catch {
-        // still persist
-      }
-      onImportFont({
-        id: `font_${Date.now()}`,
-        family,
-        fileName: file.name,
-        format: file.name.split('.').pop()?.toLowerCase() || 'ttf',
-        dataUrl,
-        createdAt: Date.now(),
-      });
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
 
   const handleSvgOrImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -126,67 +99,33 @@ export const AssetsTab: React.FC<AssetsTabProps> = ({
     <div className="space-y-8 pb-28">
       <h2 className="text-lg font-bold text-zinc-900 dark:text-white">{t(lang, 'assetsTitle')}</h2>
 
-      {/* Custom Font Manager */}
-      <section className="rounded-3xl bg-white dark:bg-[#111115] border border-zinc-200 dark:border-white/10 p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Type className="w-5 h-5 text-[#FFB800]" />
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
-              {t(lang, 'fontsSection')}
+      {/* Unified Text Fonts Entry Card -> Opens Full-Page FontsManagerPage */}
+      <button
+        type="button"
+        onClick={onOpenFontsManager}
+        data-testid="assets-fonts-entry-card"
+        className="w-full rounded-3xl bg-white dark:bg-[#111115] border border-zinc-200 dark:border-white/10 hover:border-[#FFB800]/60 p-5 flex items-center justify-between gap-4 text-start transition active:scale-[0.99]"
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <span className="w-12 h-12 rounded-2xl bg-[#FFB800]/15 border border-[#FFB800]/30 text-[#FFB800] font-extrabold text-xl flex items-center justify-center shrink-0">
+            T
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-base font-bold text-zinc-900 dark:text-white truncate">
+              {lang === 'ar' ? 'خطوط النصوص' : 'Text Fonts'}
             </h3>
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+              {lang === 'ar'
+                ? `${totalInstalledFonts} خط مثبّت${fonts.length > 0 ? ` · ${fonts.length} مخصص` : ''}`
+                : `${totalInstalledFonts} installed fonts${fonts.length > 0 ? ` · ${fonts.length} custom` : ''}`}
+            </p>
           </div>
-          <input
-            ref={fontInputRef}
-            type="file"
-            accept=".ttf,.otf,.woff,.woff2"
-            onChange={handleFontUpload}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => fontInputRef.current?.click()}
-            className="min-h-[44px] px-4 rounded-xl bg-[#FFB800] hover:bg-[#E59400] text-[#09090B] text-xs font-bold flex items-center gap-2 transition"
-          >
-            <Upload className="w-4 h-4" />
-            {t(lang, 'uploadFont')}
-          </button>
         </div>
-
-        {fonts.length === 0 ? (
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            {lang === 'ar'
-              ? 'الخطوط العربية المدمجة (Cairo, Tajawal, Amiri, Reem Kufi, Aref Ruqaa, IBM Plex) جاهزة، ويمكنك استيراد خطوطك الخاصة هنا.'
-              : 'Built-in Arabic & Latin fonts are ready. Import custom .ttf/.otf/.woff2 files here.'}
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {fonts.map((f) => (
-              <div
-                key={f.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 dark:border-white/10 p-3"
-              >
-                <div className="min-w-0">
-                  <div
-                    style={{ fontFamily: `"${f.family}", sans-serif` }}
-                    className="text-base font-bold text-zinc-900 dark:text-white truncate"
-                  >
-                    {f.family} — طَيف
-                  </div>
-                  <div className="text-[11px] font-mono text-zinc-500">{f.format.toUpperCase()}</div>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`Delete font ${f.family}`}
-                  onClick={() => onDeleteFont(f.id)}
-                  className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-rose-500 hover:bg-rose-500/10"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+        <div className="flex items-center gap-1.5 text-xs font-bold text-[#C68600] dark:text-[#FFB800] shrink-0 whitespace-nowrap">
+          <span>{lang === 'ar' ? 'إدارة' : 'Manage'}</span>
+          <EntryChevron className="w-4 h-4 shrink-0" />
+        </div>
+      </button>
 
       {/* Saved Color Palettes */}
       <section className="rounded-3xl bg-white dark:bg-[#111115] border border-zinc-200 dark:border-white/10 p-5 space-y-4">
