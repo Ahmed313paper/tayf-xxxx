@@ -228,6 +228,18 @@ export function sanitizeAndParseSvg(svgText: string): {
   return { svgMarkup: cleaned, viewBox: { w, h } };
 }
 
+export function recolorSvgMarkup(svgMarkup: string, color: string): string {
+  if (!svgMarkup || !color) return svgMarkup;
+  let updated = svgMarkup
+    .replace(/\bfill\s*=\s*(["'])(?!none\b)[^"']*\1/gi, `fill="${color}"`)
+    .replace(/\bstroke\s*=\s*(["'])(?!none\b)[^"']*\1/gi, `stroke="${color}"`);
+  updated = updated.replace(/<svg\b([^>]*)>/i, (_match, attrs: string) => {
+    const cleanedAttrs = attrs.replace(/\s*\bfill\s*=\s*(["'])[^"']*\1/gi, '');
+    return `<svg${cleanedAttrs} fill="${color}">`;
+  });
+  return updated;
+}
+
 export function createDefaultVectorData(
   kind: VectorShapeKind,
   width = 320,

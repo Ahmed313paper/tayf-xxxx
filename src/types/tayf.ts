@@ -231,6 +231,26 @@ export interface AssetItemRecord {
   createdAt: number;
 }
 
+export type AssetLibraryKind = 'drawing' | 'sticker';
+export type DrawingCategory = 'geometric' | 'ornaments' | 'imported';
+export type StickerCategory = 'badges' | 'icons' | 'imported';
+export type AssetLibraryCategory = DrawingCategory | StickerCategory;
+
+export interface LibraryAssetRecord {
+  id: string;
+  library: AssetLibraryKind;
+  category: AssetLibraryCategory;
+  name: string;
+  kind: 'svg' | 'image';
+  format: 'svg' | 'png' | 'webp';
+  dataUrl: string;
+  svgMarkup?: string;
+  width: number;
+  height: number;
+  createdAt: number;
+  isBuiltin?: boolean;
+}
+
 export interface AppSettings {
   id: 'preferences';
   language: Language;
