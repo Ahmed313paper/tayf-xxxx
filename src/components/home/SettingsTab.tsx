@@ -11,6 +11,7 @@ import {
   Sun,
   Upload,
 } from 'lucide-react';
+import { useBackDismiss } from '../../hooks/useAndroidBackGuard';
 import {
   Language,
   TayfProject,
@@ -67,6 +68,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 }) => {
   const [openSection, setOpenSection] = useState<AccordionKey | null>(null);
   const backupInputRef = useRef<HTMLInputElement>(null);
+  useBackDismiss(openSection !== null, () => setOpenSection(null), 40, 'settings-accordion');
 
   const toggleSection = (key: AccordionKey) => {
     setOpenSection((prev) => (prev === key ? null : key));

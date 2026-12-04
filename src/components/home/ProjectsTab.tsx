@@ -14,6 +14,7 @@ import {
   Square,
   Trash2,
 } from 'lucide-react';
+import { useBackDismiss } from '../../hooks/useAndroidBackGuard';
 import { Language, TayfProject } from '../../types/tayf';
 import { t } from '../../utils/i18n';
 import {
@@ -54,6 +55,19 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const sortPopoverRef = useRef<HTMLDivElement>(null);
   const longPressTimerRef = useRef<number | null>(null);
+
+  useBackDismiss(renamingId !== null, () => setRenamingId(null), 48, 'projects-rename');
+  useBackDismiss(menuProjectId !== null, () => setMenuProjectId(null), 46, 'projects-card-menu');
+  useBackDismiss(sortMenuOpen, () => setSortMenuOpen(false), 44, 'projects-sort-menu');
+  useBackDismiss(
+    multiSelectMode,
+    () => {
+      setMultiSelectMode(false);
+      setSelectedIds(new Set());
+    },
+    42,
+    'projects-multiselect',
+  );
 
   useEffect(() => {
     if (!sortMenuOpen) return;

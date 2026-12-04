@@ -24,6 +24,7 @@ import {
   recomputeTightBezierBounds,
   sanitizeAndParseSvg,
 } from '../../engine/vector/shapes';
+import { useBackDismiss } from '../../hooks/useAndroidBackGuard';
 import { useStudioShortcuts } from '../../hooks/useStudioShortcuts';
 import {
   CustomFontRecord,
@@ -63,6 +64,7 @@ interface StudioWorkspaceProps {
   onSaveProject: (project: TayfProject) => void;
   onSavePalette: (pal: SavedPaletteRecord) => void;
   onExitStudio: (latestProject: TayfProject) => void;
+  onRegisterBackExit?: (fn: (() => void) | null) => void;
 }
 
 export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
@@ -80,6 +82,7 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
   onSaveProject,
   onSavePalette,
   onExitStudio,
+  onRegisterBackExit,
 }) => {
   const [project, setProject] = useState<TayfProject>(initialProject);
   const [history, setHistory] = useState<TayfProject[]>([initialProject]);
@@ -530,6 +533,26 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
       onExitStudio(project);
     }
   };
+
+  const handleBackExitRef = useRef(handleBackExit);
+  handleBackExitRef.current = handleBackExit;
+
+  useEffect(() => {
+    if (!onRegisterBackExit) return;
+    onRegisterBackExit(() => {
+      handleBackExitRef.current();
+    });
+    return () => {
+      onRegisterBackExit(null);
+    };
+  }, [onRegisterBackExit]);
+
+  useBackDismiss(shortcutsOpen, () => setShortcutsOpen(false), 92, 'studio-shortcuts');
+  useBackDismiss(exportOpen, () => setExportOpen(false), 88, 'studio-export');
+  useBackDismiss(studioMenuOpen, () => setStudioMenuOpen(false), 80, 'studio-menu');
+  useBackDismiss(layersOpen, () => setLayersOpen(false), 70, 'studio-layers');
+  useBackDismiss(toolMode !== 'select', () => handleSetToolMode('select'), 55, 'studio-tool-mode');
+  useBackDismiss(cleanPreview, () => setCleanPreview(false), 50, 'studio-clean-preview');
 
   const BackIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
 

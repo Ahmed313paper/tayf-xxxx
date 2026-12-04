@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DownloadCenterModal, usePWAInstallPrompt } from './components/DownloadCenterModal';
 import { HomeShell } from './components/home/HomeShell';
 import { LaunchSplash } from './components/LaunchSplash';
 import { ExportModal } from './components/studio/ExportModal';
 import { StudioWorkspace } from './components/studio/StudioWorkspace';
+import { useAndroidBackGuard, useBackDismiss } from './hooks/useAndroidBackGuard';
 import {
   DEFAULT_IMAGE_ADJUSTMENTS,
   deleteAsset,
@@ -73,6 +74,21 @@ export default function App() {
   const [exportModalProject, setExportModalProject] = useState<TayfProject | null>(null);
   const [downloadCenterOpen, setDownloadCenterOpen] = useState(false);
   const [deletedUndoStack, setDeletedUndoStack] = useState<TayfProject[] | null>(null);
+  const studioExitRef = useRef<(() => void) | null>(null);
+
+  useBackDismiss(downloadCenterOpen, () => setDownloadCenterOpen(false), 95, 'download-center');
+  useBackDismiss(!!exportModalProject, () => setExportModalProject(null), 90, 'home-export');
+
+  const { showExitToast } = useAndroidBackGuard({
+    isInCanvas: !!activeProject,
+    onExitCanvas: () => {
+      if (studioExitRef.current) {
+        studioExitRef.current();
+      } else {
+        setActiveProject(null);
+      }
+    },
+  });
 
   const { canPromptPWA, isStandalone, triggerInstall } = usePWAInstallPrompt();
 
@@ -377,6 +393,9 @@ export default function App() {
             await savePalette(pal);
             setPalettes((prev) => [pal, ...prev]);
           }}
+          onRegisterBackExit={(fn) => {
+            studioExitRef.current = fn;
+          }}
           onExitStudio={async (latest) => {
             await saveProject(latest);
             setProjects((prev) =>
@@ -479,6 +498,19 @@ export default function App() {
           lang={settings.language}
           project={exportModalProject}
         />
+      )}
+
+      {showExitToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="android-exit-toast"
+          className="fixed bottom-[calc(8.75rem+env(safe-area-inset-bottom,0px))] md:bottom-8 left-1/2 -translate-x-1/2 z-[150] rounded-full bg-[#09090B]/95 text-white border border-white/15 px-5 py-2.5 shadow-2xl text-xs font-bold whitespace-nowrap pointer-events-none tayf-pop-enter"
+        >
+          {settings.language === 'ar'
+            ? 'اسحب للخلف مرة أخرى للخروج'
+            : 'Swipe back again to exit'}
+        </div>
       )}
     </>
   );

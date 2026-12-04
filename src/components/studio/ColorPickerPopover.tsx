@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { Check, Pipette, X } from 'lucide-react';
+import { useBackDismiss } from '../../hooks/useAndroidBackGuard';
 import { Language, SavedPaletteRecord } from '../../types/tayf';
 
 interface ColorPickerPopoverProps {
@@ -159,6 +160,7 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
 }) => {
   const popoverRef = useRef<HTMLDivElement>(null);
   const svBoxRef = useRef<HTMLDivElement>(null);
+  useBackDismiss(open, onClose, 100, 'color-picker');
   const parsed = useMemo(() => parseColor(value), [value]);
   const initialHsv = useMemo(() => rgbToHsv(parsed.r, parsed.g, parsed.b), [parsed.b, parsed.g, parsed.r]);
 

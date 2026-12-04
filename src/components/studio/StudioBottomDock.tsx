@@ -52,6 +52,7 @@ import { BooleanOpType, executeVectorBooleanOp } from '../../engine/vector/boole
 import { renderSingleTextLayerPng } from '../../engine/renderEngine';
 import { generateParametricPath, shapeToBezierNodes } from '../../engine/vector/shapes';
 import { traceImageDataUrlToVector } from '../../engine/vector/tracer';
+import { useBackDismiss } from '../../hooks/useAndroidBackGuard';
 import {
   BlendMode,
   CustomFontRecord,
@@ -418,6 +419,8 @@ export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
     traySnapshotRef.current = null;
     setActiveChip(null);
   };
+
+  useBackDismiss(activeChip !== null, handleConfirmTray, 60, 'studio-param-tray');
 
   const handleCancelTray = () => {
     const snap = traySnapshotRef.current;
