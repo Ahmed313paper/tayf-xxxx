@@ -1,7 +1,7 @@
 import { CanvasPreset, DetectedOS } from '../types/tayf';
 
 export const TAYF_VERSION = '1.0.0';
-export const TAYF_APK_URL = 'https://github.com/Ahmed313paper/tayf/releases/download/v1.0/tayf.apk';
+export const TAYF_APK_URL = 'https://github.com/Ahmed313paper/project/releases/download/v1.2/tayf.apk';
 
 export function detectOperatingSystem(
   uaInput?: string,
