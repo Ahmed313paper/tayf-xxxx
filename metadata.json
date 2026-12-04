@@ -1,0 +1,8 @@
+{
+  "name": "Remix طَيف - Tayf",
+  "description": "استوديو طَيف للتصميم الاحترافي — محرر الطبقات والفيكتور والخطوط العربية بدون إنترنت ضمن منظومة MIVRA",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

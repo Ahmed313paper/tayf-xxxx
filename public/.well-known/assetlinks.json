@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.tayf_seven.twa",
+        "sha256_cert_fingerprints": ["CA:4A:DB:6D:B0:C1:3B:06:59:42:E7:D0:B1:25:26:42:C1:5B:57:4C:57:29:B8:AE:D6:DD:20:37:23:F6:BC:EA"]
+      }
+    }]

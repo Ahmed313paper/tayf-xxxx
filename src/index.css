@@ -1,0 +1,389 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --tayf-bg: #F5F5F7;
+  --tayf-surface: #FFFFFF;
+  --tayf-surface-elevated: #ECECEE;
+  --tayf-border: rgba(9, 9, 11, 0.1);
+  --tayf-text: #09090B;
+  --tayf-text-muted: #52525B;
+  --tayf-accent: #FFB800;
+  --tayf-accent-hover: #E59400;
+  --tayf-accent-fg: #09090B;
+}
+
+html.dark {
+  color-scheme: dark;
+  --tayf-bg: #000000;
+  --tayf-surface: #0A0A0C;
+  --tayf-surface-elevated: #111115;
+  --tayf-border: rgba(255, 255, 255, 0.1);
+  --tayf-text: #FAFAFA;
+  --tayf-text-muted: #A1A1AA;
+}
+
+html, body {
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+  background-color: var(--tayf-bg);
+  color: var(--tayf-text);
+  font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  height: 100dvh;
+  min-height: 100dvh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+html, body, * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.checkerboard-bg {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #e4e4e7 25%, transparent 25%),
+    linear-gradient(-45deg, #e4e4e7 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e4e4e7 75%),
+    linear-gradient(-45deg, transparent 75%, #e4e4e7 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+html.dark .checkerboard-bg {
+  background-color: #16161a;
+  background-image:
+    linear-gradient(45deg, #222228 25%, transparent 25%),
+    linear-gradient(-45deg, #222228 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #222228 75%),
+    linear-gradient(-45deg, transparent 75%, #222228 75%);
+}
+
+/* Custom sleek scrollbar suppression for studio docks */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Range slider styling with MIVRA Solar-Gold 20px thumb and 40px touch hit-area */
+input[type="range"].tayf-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 40px;
+  border-radius: 9999px;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].tayf-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(161, 161, 170, 0.28);
+}
+
+input[type="range"].tayf-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(161, 161, 170, 0.28);
+}
+
+input[type="range"].tayf-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 9999px;
+  background: #FFB800;
+  border: 2.5px solid #09090B;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+}
+
+input[type="range"].tayf-slider::-webkit-slider-thumb:active {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 5px rgba(255, 184, 0, 0.22);
+}
+
+input[type="range"].tayf-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #FFB800;
+  border: 2.5px solid #09090B;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+}
+
+/* LaunchSplash GPU Keyframes */
+@keyframes tayf-layer-glide {
+  0% {
+    transform: translate3d(-14px, 14px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes tayf-arc-reveal {
+  0% {
+    stroke-dashoffset: 96;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes tayf-pixel-pop-v2 {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tayf-title-reveal {
+  0% {
+    transform: translate3d(0, 8px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* Safe-Area & Adaptive Header / Navigation Helpers */
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.safe-px {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+.tayf-app-header,
+.tayf-studio-header {
+  min-height: 3.5rem;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: max(0.875rem, env(safe-area-inset-left));
+  padding-right: max(0.875rem, env(safe-area-inset-right));
+}
+
+[data-ios="true"] .tayf-app-header,
+[data-ios="true"] .tayf-studio-header {
+  background-color: var(--tayf-surface);
+  height: auto;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 20px);
+  padding-bottom: 0.5rem;
+  min-height: calc(3.5rem + env(safe-area-inset-top, 0px) + 20px);
+}
+
+.tayf-bottom-nav {
+  min-height: calc(3.85rem + env(safe-area-inset-bottom, 0px));
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.tayf-studio-dock,
+.tayf-studio-dock-wrapper {
+  max-height: 70dvh;
+}
+
+@media (max-height: 520px) {
+  .tayf-app-header,
+  .tayf-studio-header {
+    min-height: 2.85rem;
+  }
+
+  [data-ios="true"] .tayf-app-header,
+  [data-ios="true"] .tayf-studio-header {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+    padding-bottom: 0.35rem;
+    min-height: calc(2.85rem + env(safe-area-inset-top, 0px) + 12px);
+  }
+
+  .tayf-bottom-nav {
+    min-height: calc(3.15rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tayf-studio-dock,
+  .tayf-studio-dock-wrapper {
+    max-height: 60dvh;
+  }
+
+  .tayf-studio-dock {
+    padding-top: 0.45rem;
+    padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Smooth GPU-Accelerated UI Motion (180ms–250ms, cubic-bezier(0.22, 1, 0.36, 1)) */
+@keyframes tayf-tab-fade-slide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tayf-dock-fade-slide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tayf-modal-scale-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes tayf-pop-scale-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes tayf-backdrop-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes tayf-drawer-slide-rtl {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tayf-drawer-slide-ltr {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tayf-sheet-slide-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tayf-tab-enter {
+  animation: tayf-tab-fade-slide 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tayf-dock-enter {
+  animation: tayf-dock-fade-slide 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tayf-sheet-enter {
+  animation: tayf-sheet-slide-up 200ms ease-out both;
+}
+
+.tayf-modal-enter {
+  animation: tayf-modal-scale-in 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tayf-pop-enter {
+  animation: tayf-pop-scale-in 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tayf-backdrop-enter {
+  animation: tayf-backdrop-fade 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tayf-drawer-enter {
+  animation: tayf-drawer-slide-ltr 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[dir="rtl"] .tayf-drawer-enter {
+  animation: tayf-drawer-slide-rtl 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
