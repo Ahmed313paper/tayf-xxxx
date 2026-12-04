@@ -70,8 +70,9 @@ export function pxToCm(px: number, dpi = 150): number {
 export const CANVAS_PRESETS: CanvasPreset[] = [
   { id: '1:1', labelAr: 'منشور مربع', labelEn: 'Square Post', ratioLabel: '1:1', width: 1080, height: 1080, category: 'social' },
   { id: '4:5', labelAr: 'بورتريه عمودي', labelEn: 'Portrait Post', ratioLabel: '4:5', width: 1080, height: 1350, category: 'social' },
-  { id: '9:16', labelAr: 'ستوري / ريلز', labelEn: 'Story / Vertical', ratioLabel: '9:16', width: 1080, height: 1920, category: 'social' },
-  { id: '16:9', labelAr: 'سينما / يوتيوب', labelEn: 'Cinema / Cover', ratioLabel: '16:9', width: 1920, height: 1080, category: 'cinema' },
-  { id: 'a5', labelAr: 'غلاف كتاب A5', labelEn: 'A5 Book Cover', ratioLabel: 'A5', width: 1748, height: 2480, category: 'print' },
-  { id: 'a4', labelAr: 'مطبوعة A4', labelEn: 'A4 Print', ratioLabel: 'A4', width: 2480, height: 3508, category: 'print' },
+  { id: '9:16', labelAr: 'ستوري', labelEn: 'Story / Vertical', ratioLabel: '9:16', width: 1080, height: 1920, category: 'social' },
+  { id: '16:9', labelAr: 'يوتيوب / عرض', labelEn: 'YouTube / Cover', ratioLabel: '16:9', width: 1920, height: 1080, category: 'cinema' },
+  { id: '4:3', labelAr: 'كلاسيكي', labelEn: 'Classic 4:3', ratioLabel: '4:3', width: 1440, height: 1080, category: 'cinema' },
+  { id: '3:4', labelAr: 'عمودي', labelEn: 'Portrait 3:4', ratioLabel: '3:4', width: 1080, height: 1440, category: 'social' },
+  { id: 'a4', labelAr: 'طباعة', labelEn: 'A4 Print', ratioLabel: 'A4', width: 1240, height: 1754, category: 'print' },
 ];

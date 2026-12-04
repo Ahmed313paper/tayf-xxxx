@@ -44,6 +44,11 @@ import {
   resolveToolModeOnTabChange,
   StudioDockTab,
 } from '../../utils/studioDock';
+import {
+  CropStudioConfirmResult,
+  CropStudioInput,
+  ImageCropStudioModal,
+} from '../ImageCropStudioModal';
 import { ExportModal } from './ExportModal';
 import { LayersDrawer } from './LayersDrawer';
 import { ShortcutsModal } from './ShortcutsModal';
@@ -102,6 +107,8 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
   const [cleanPreview, setCleanPreview] = useState(false);
   const [saveToast, setSaveToast] = useState(false);
   const [zoomCommand, setZoomCommand] = useState<{ type: 'in' | 'out' | 'fit' | '100'; seq: number } | null>(null);
+  const [cropStudioInput, setCropStudioInput] = useState<CropStudioInput | null>(null);
+  const [openCanvasSizeSeq, setOpenCanvasSizeSeq] = useState(0);
   const clipboardLayerRef = useRef<Layer | null>(null);
   const studioMenuRef = useRef<HTMLDivElement>(null);
   const [toolMode, setToolMode] = useState<StudioToolMode>('select');
@@ -348,56 +355,104 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
     [focusSlideIndex, handleAddLayer, handleSetToolMode, project.height, project.width],
   );
 
-  const handleImageUpload = (file: File) => {
+  const openCropStudioForFile = (file: File, mode: 'background' | 'layer') => {
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
       const img = new Image();
-      img.onload = async () => {
-        const assetId = `smart_${Date.now()}`;
-        await saveSmartObject({
-          id: assetId,
+      img.onload = () => {
+        setCropStudioInput({
+          mode,
+          fileName: file.name,
           mimeType: file.type || 'image/png',
           dataUrl,
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-          createdAt: Date.now(),
-        });
-
-        const maxW = project.width * 0.72;
-        const ratio = img.naturalHeight / Math.max(1, img.naturalWidth);
-        const w = Math.round(maxW);
-        const h = Math.round(maxW * ratio);
-        const slideOffsetX = focusSlideIndex * project.width;
-        handleSetToolMode('select');
-
-        handleAddLayer({
-          id: `lyr_${Date.now()}`,
-          name: file.name.replace(/\.[^.]+$/, '') || 'Image',
-          type: 'image',
-          x: Math.round(slideOffsetX + (project.width - w) / 2),
-          y: Math.round((project.height - h) / 2),
-          width: w,
-          height: h,
-          rotation: 0,
-          opacity: 100,
-          visible: true,
-          locked: false,
-          blendMode: 'normal',
-          image: {
-            assetId,
-            dataUrl,
-            naturalWidth: img.naturalWidth,
-            naturalHeight: img.naturalHeight,
-            crop: { x: 0, y: 0, w: 1, h: 1, aspect: 'Free' },
-            adjustments: { ...DEFAULT_IMAGE_ADJUSTMENTS },
-            selectiveColor: { enabled: false, targetHue: 42, hueTolerance: 28, brushMode: false },
-          },
+          naturalWidth: img.naturalWidth || 1080,
+          naturalHeight: img.naturalHeight || 1080,
         });
       };
       img.src = dataUrl;
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleImageUpload = (file: File) => {
+    openCropStudioForFile(file, 'layer');
+  };
+
+  const handleBackgroundImageUpload = (file: File) => {
+    openCropStudioForFile(file, 'background');
+  };
+
+  const handleCropConfirm = async (result: CropStudioConfirmResult) => {
+    setCropStudioInput(null);
+
+    if (result.mode === 'background') {
+      // Mode A: Resize canvas to exact cropped background dimensions, set background cover, and open أبعاد اللوحة
+      commitProjectChange(
+        {
+          ...project,
+          width: result.width,
+          height: result.height,
+          background: {
+            ...project.background,
+            type: 'image',
+            imageDataUrl: result.dataUrl,
+            imageWidth: result.width,
+            imageHeight: result.height,
+          },
+        },
+        true,
+      );
+      setActiveDockTab('canvas');
+      setOpenCanvasSizeSeq((s) => s + 1);
+      setZoomCommand((z) => ({ type: 'fit', seq: (z?.seq ?? 0) + 1 }));
+      return;
+    }
+
+    // Mode B: Add cropped floating image layer WITHOUT altering existing canvas dimensions
+    const assetId = `smart_${Date.now()}`;
+    await saveSmartObject({
+      id: assetId,
+      mimeType: result.mimeType,
+      dataUrl: result.dataUrl,
+      width: result.width,
+      height: result.height,
+      createdAt: Date.now(),
+    });
+
+    const fitScale = Math.min(
+      (project.width * 0.72) / Math.max(1, result.width),
+      (project.height * 0.72) / Math.max(1, result.height),
+      1,
+    );
+    const w = Math.max(48, Math.round(result.width * fitScale));
+    const h = Math.max(48, Math.round(result.height * fitScale));
+    const slideOffsetX = focusSlideIndex * project.width;
+    handleSetToolMode('select');
+
+    handleAddLayer({
+      id: `lyr_${Date.now()}`,
+      name: result.fileName.replace(/\.[^.]+$/, '') || 'Image',
+      type: 'image',
+      x: Math.round(slideOffsetX + (project.width - w) / 2),
+      y: Math.round((project.height - h) / 2),
+      width: w,
+      height: h,
+      rotation: 0,
+      opacity: 100,
+      visible: true,
+      locked: false,
+      blendMode: 'normal',
+      image: {
+        assetId,
+        dataUrl: result.dataUrl,
+        naturalWidth: result.width,
+        naturalHeight: result.height,
+        crop: { x: 0, y: 0, w: 1, h: 1, aspect: 'Free' },
+        adjustments: { ...DEFAULT_IMAGE_ADJUSTMENTS },
+        selectiveColor: { enabled: false, targetHue: 42, hueTolerance: 28, brushMode: false },
+      },
+    });
   };
 
   const handleSvgUpload = async (file: File) => {
@@ -515,7 +570,8 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
     onOpenExport: () => setExportOpen(true),
     onOpenShortcutsModal: () => setShortcutsOpen(true),
     onEscapeModalOrTool: () => {
-      if (shortcutsOpen) setShortcutsOpen(false);
+      if (cropStudioInput) setCropStudioInput(null);
+      else if (shortcutsOpen) setShortcutsOpen(false);
       else if (exportOpen) setExportOpen(false);
       else if (studioMenuOpen) setStudioMenuOpen(false);
       else if (layersOpen) setLayersOpen(false);
@@ -854,6 +910,8 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
           onAddText={addTextLayer}
           onAddShape={addShapeLayer}
           onUploadImage={handleImageUpload}
+          onUploadBackgroundImage={handleBackgroundImageUpload}
+          openCanvasSizeSeq={openCanvasSizeSeq}
           onUploadSvg={handleSvgUpload}
           onUpdateLayer={handleUpdateLayer}
           onLayerOrderExtreme={handleLayerOrderExtreme}
@@ -892,14 +950,23 @@ export const StudioWorkspace: React.FC<StudioWorkspaceProps> = ({
             handleAddLayer(vecLayer);
           }}
           onUpdateBackground={(bg) => commitProjectChange({ ...project, background: bg }, true)}
-          onUpdateCanvasSize={(width, height) =>
-            commitProjectChange({ ...project, width, height }, true)
-          }
+          onUpdateCanvasSize={(width, height) => {
+            commitProjectChange({ ...project, width, height }, true);
+            setZoomCommand((z) => ({ type: 'fit', seq: (z?.seq ?? 0) + 1 }));
+          }}
           onUpdateGlobalAdjustments={(globalAdjustments: GlobalAdjustments, commit = true) =>
             commitProjectChange({ ...project, globalAdjustments }, commit)
           }
         />
       )}
+
+      {/* Full-Screen PixelLab-Inspired Image Crop & Adjust Studio */}
+      <ImageCropStudioModal
+        input={cropStudioInput}
+        lang={lang}
+        onCancel={() => setCropStudioInput(null)}
+        onConfirm={handleCropConfirm}
+      />
 
       {/* Save Confirmation Toast on Ctrl/Cmd+S */}
       {saveToast && (

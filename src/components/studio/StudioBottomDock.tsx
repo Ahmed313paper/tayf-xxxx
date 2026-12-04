@@ -71,6 +71,7 @@ import {
 } from '../../types/tayf';
 import { computeAspectCrop } from '../../utils/geometry';
 import { BUILTIN_FONT_FAMILIES } from '../../utils/fontStorage';
+import { capDimensionsToMaxEdge } from '../../utils/imageCropMath';
 import { t } from '../../utils/i18n';
 import { CANVAS_PRESETS, cmToPx, pxToCm } from '../../utils/platform';
 import {
@@ -302,6 +303,8 @@ interface StudioBottomDockProps {
   onUpdateCanvasSize: (w: number, h: number) => void;
   onUpdateGlobalAdjustments: (adj: GlobalAdjustments, commit?: boolean) => void;
   onOpenFontsManager?: () => void;
+  onUploadBackgroundImage?: (file: File) => void;
+  openCanvasSizeSeq?: number;
 }
 
 export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
@@ -316,6 +319,8 @@ export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
   onUndo,
   customFonts,
   onOpenFontsManager,
+  onUploadBackgroundImage,
+  openCanvasSizeSeq = 0,
   palettes,
   showGrid,
   snapEnabled,
@@ -384,6 +389,17 @@ export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
     setActiveChip(null);
     traySnapshotRef.current = null;
   }, [activeTab, selectedLayer?.id, toolMode]);
+
+  // Automatically open & focus أبعاد اللوحة when Mode A background crop completes
+  useEffect(() => {
+    if (!openCanvasSizeSeq) return;
+    traySnapshotRef.current = {
+      width: project.width,
+      height: project.height,
+      background: JSON.parse(JSON.stringify(project.background)),
+    };
+    setActiveChip('c-size');
+  }, [openCanvasSizeSeq]);
 
   const toggleChip = (chip: RibbonChipId) => {
     if (activeChip === chip) {
@@ -1805,11 +1821,50 @@ export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
           {/* CANVAS TRAYS */}
           {activeChip === 'c-size' && (
             <div className="space-y-4">
-              <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
+              <div
+                data-testid="canvas-size-presets-row"
+                className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"
+              >
+                {project.background.type === 'image' && project.background.imageDataUrl && (
+                  <button
+                    type="button"
+                    data-testid="canvas-preset-original-bg"
+                    onClick={() => {
+                      if (project.background.imageWidth && project.background.imageHeight) {
+                        const capped = capDimensionsToMaxEdge(
+                          project.background.imageWidth,
+                          project.background.imageHeight,
+                        );
+                        onUpdateCanvasSize(capped.width, capped.height);
+                        return;
+                      }
+                      const img = new Image();
+                      img.onload = () => {
+                        const capped = capDimensionsToMaxEdge(img.naturalWidth, img.naturalHeight);
+                        onUpdateCanvasSize(capped.width, capped.height);
+                      };
+                      img.src = project.background.imageDataUrl!;
+                    }}
+                    className={`min-h-[42px] px-4 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 flex items-center gap-2 transition active:scale-95 ${
+                      project.background.imageWidth === project.width &&
+                      project.background.imageHeight === project.height
+                        ? 'bg-[#FFB800] text-[#09090B]'
+                        : 'bg-[#FFB800]/15 border border-[#FFB800]/45 text-[#B87A00] dark:text-[#FFB800]'
+                    }`}
+                  >
+                    <span>{lang === 'ar' ? 'أصلي الصورة' : 'Original Photo'}</span>
+                    {project.background.imageWidth && project.background.imageHeight && (
+                      <span dir="ltr" className="font-mono text-[11px] opacity-85 tabular-nums">
+                        {project.background.imageWidth}×{project.background.imageHeight}
+                      </span>
+                    )}
+                  </button>
+                )}
                 {CANVAS_PRESETS.map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
+                    data-testid={`canvas-preset-${preset.id}`}
                     onClick={() => onUpdateCanvasSize(preset.width, preset.height)}
                     className={`min-h-[42px] px-4 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 flex items-center gap-2 transition active:scale-95 ${
                       project.width === preset.width && project.height === preset.height
@@ -1936,20 +1991,25 @@ export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
               )}
               <input
                 ref={bgImgInputRef}
+                data-testid="bg-image-file-input"
                 type="file"
                 accept="image/*"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (!f) return;
-                  const reader = new FileReader();
-                  reader.onload = () => {
-                    onUpdateBackground({
-                      ...project.background,
-                      type: 'image',
-                      imageDataUrl: reader.result as string,
-                    });
-                  };
-                  reader.readAsDataURL(f);
+                  if (onUploadBackgroundImage) {
+                    onUploadBackgroundImage(f);
+                  } else {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      onUpdateBackground({
+                        ...project.background,
+                        type: 'image',
+                        imageDataUrl: reader.result as string,
+                      });
+                    };
+                    reader.readAsDataURL(f);
+                  }
                   e.target.value = '';
                 }}
                 className="hidden"
@@ -2457,6 +2517,7 @@ export const StudioBottomDock: React.FC<StudioBottomDockProps> = ({
       {/* Hidden File Pickers */}
       <input
         ref={imgInputRef}
+        data-testid="layer-image-file-input"
         type="file"
         accept="image/*"
         onChange={(e) => {

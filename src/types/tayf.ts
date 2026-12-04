@@ -167,6 +167,8 @@ export interface ProjectBackground {
   gradientTo?: string;
   gradientAngle?: number;
   imageDataUrl?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
 export interface GlobalAdjustments {
