@@ -554,36 +554,16 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
         </div>
 
-        {/* Centered MIVRA Split-Leaf + 5 Square Pixels Emblem */}
-        <div className="mt-5 flex flex-col items-center gap-1.5">
-          <svg
-            width="48"
-            height="34"
-            viewBox="0 0 64 44"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            {/* Left Half Split-Leaf */}
-            <path
-              d="M30 4.5C20.2 9.2 14 18.2 14 28.4C14 34.4 18.2 38.8 25 39.5H30V4.5Z"
-              className="fill-zinc-900 dark:fill-white"
+        {/* Centered Official MIVRA Developer Logo */}
+        <div className="mt-5 flex justify-center">
+          <div className="rounded-2xl bg-[#09090B] dark:bg-transparent px-4 py-2 dark:p-0">
+            <img
+              src="/assets/aistudio/1796298413285.jpg_a67e0780.jpeg"
+              alt="MIVRA — ميرفا"
+              draggable={false}
+              className="w-28 sm:w-32 h-auto object-contain mx-auto mix-blend-lighten select-none pointer-events-none"
             />
-            {/* Right Half Split-Leaf in Solar-Gold */}
-            <path
-              d="M32.5 4.5C39.8 8.1 44.4 14 45.6 21.2H40.2V26.4H45.6C44.9 32.8 40.8 38 34.2 39.5H32.5V4.5Z"
-              fill="#FFB800"
-            />
-            {/* 5 Staggered Square Pixel Blocks Trailing Right Edge */}
-            <rect x="46.5" y="12.5" width="4" height="4" rx="0.6" fill="#FFB800" />
-            <rect x="52.2" y="17" width="3.6" height="3.6" rx="0.5" fill="#FFB800" />
-            <rect x="47.2" y="21.5" width="4.2" height="4.2" rx="0.6" fill="#FFB800" />
-            <rect x="53.4" y="25.5" width="3.6" height="3.6" rx="0.5" fill="#FFB800" />
-            <rect x="46.2" y="29.6" width="3.8" height="3.8" rx="0.6" fill="#FFB800" />
-          </svg>
-          <span className="text-xs font-extrabold tracking-[0.24em] text-zinc-900 dark:text-white uppercase">
-            MIVRA
-          </span>
+          </div>
         </div>
       </footer>
     </div>
